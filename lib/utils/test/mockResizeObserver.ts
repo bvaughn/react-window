@@ -122,7 +122,7 @@ class MockResizeObserver implements ResizeObserver {
 
       let blockSize = 0;
       let inlineSize = 0;
-      if (writingMode.includes("vertical")) {
+      if (/^(vertical|sideways)-/.test(writingMode)) {
         blockSize = contentRect.width;
         inlineSize = contentRect.height;
       } else {

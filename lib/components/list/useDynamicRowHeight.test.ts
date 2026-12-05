@@ -98,6 +98,28 @@ describe("useDynamicRowHeight", () => {
     });
   });
 
+  test.each([
+    "horizontal-tb",
+    "vertical-rl",
+    "vertical-lr",
+    "sideways-rl",
+    "sideways-lr"
+  ])("measures the physical row height with %s writing mode", (writingMode) => {
+    const { result } = renderHook(() =>
+      useDynamicRowHeight({ defaultRowHeight: 100 })
+    );
+    const element = document.createElement("div");
+    element.setAttribute(DATA_ATTRIBUTE_LIST_INDEX, "0");
+    element.style.writingMode = writingMode;
+    document.body.appendChild(element);
+    act(() => {
+      result.current.observeRowElements([element]);
+      setElementSize({ element, height: 20, width: 80 });
+    });
+    expect(result.current.getRowHeight(0)).toBe(20);
+    element.remove();
+  });
+
   describe("initialRowHeights", () => {
     test("supports an array of heights", () => {
       const { result } = renderHook(() =>
@@ -354,7 +376,7 @@ describe("useDynamicRowHeight", () => {
       unobserveRows = result.current.observeRowElements([element]);
     });
 
-    expect(observe).toHaveBeenCalledWith(element);
+    expect(observe).toHaveBeenCalledWith(element, { box: "border-box" });
 
     unobserveRows();
 
@@ -379,7 +401,7 @@ describe("useDynamicRowHeight", () => {
       result.current.observeRowElements([element]);
     });
 
-    expect(observe).toHaveBeenCalledWith(element);
+    expect(observe).toHaveBeenCalledWith(element, { box: "border-box" });
     expect(disconnect).not.toHaveBeenCalled();
 
     act(() => {

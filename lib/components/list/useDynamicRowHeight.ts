@@ -133,7 +133,12 @@ export function useDynamicRowHeight({
           return;
         }
 
-        const { blockSize: height } = borderBoxSize[0];
+        const { blockSize, inlineSize } = borderBoxSize[0];
+        const { writingMode } = getOwnerWindow(target).getComputedStyle(target);
+        // ResizeObserver sizes follow the writing mode, but row heights use the physical y axis.
+        const height = /^(vertical|sideways)-/.test(writingMode)
+          ? inlineSize
+          : blockSize;
         if (!height) {
           // Ignore heights that have not yet been measured (e.g. <img> elements that have not yet loaded)
           return;
@@ -181,7 +186,7 @@ export function useDynamicRowHeight({
 
         const resizeObserver = resizeObserverRef.current?.resizeObserver;
         if (resizeObserver) {
-          resizeObserver.observe(element);
+          resizeObserver.observe(element, { box: "border-box" });
           observed.push([element, resizeObserver]);
         }
       });

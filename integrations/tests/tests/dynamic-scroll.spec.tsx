@@ -192,3 +192,34 @@ test("removing the target cancels correction", async ({ page }) => {
   expect(errors).toEqual([]);
   expect(await bounds(page, 250)).toBeNull();
 });
+
+for (const writingMode of ["horizontal-tb", "vertical-rl"]) {
+  test(`measures border-box row heights with ${writingMode} writing mode`, async ({
+    page
+  }) => {
+    await page.goto(`${HOST}/list-dynamic?estimate=25`);
+    await page.addStyleTag({
+      content: `[role="listitem"] { width: 80px !important; height: 20px !important; padding: 0 !important; border: 5px solid !important; box-sizing: content-box !important; writing-mode: ${writingMode}; }`
+    });
+    const spacing = () =>
+      page.evaluate(() => {
+        const first = document
+          .querySelector('[data-index="0"]')!
+          .getBoundingClientRect();
+        const second = document
+          .querySelector('[data-index="1"]')!
+          .getBoundingClientRect();
+        return second.top - first.top;
+      });
+    await expect.poll(spacing).toBe(30);
+    await page.locator('[data-index="0"]').evaluate((row) => {
+      (row as HTMLElement).style.setProperty(
+        "border-width",
+        "10px",
+        "important"
+      );
+    });
+    // The content box stays 20px tall, but the next row must move with the larger border box.
+    await expect.poll(spacing).toBe(40);
+  });
+}
