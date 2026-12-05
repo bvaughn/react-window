@@ -59,6 +59,33 @@ describe("List", () => {
     expect(items).toHaveLength(0);
   });
 
+  test("reports width changes when style.height is fixed", () => {
+    const onResize = vi.fn();
+    const { container } = render(
+      <List
+        onResize={onResize}
+        rowCount={100}
+        rowComponent={RowComponent}
+        rowHeight={25}
+        rowProps={EMPTY_OBJECT}
+        style={{ height: 100 }}
+      />
+    );
+    onResize.mockClear();
+    act(() => {
+      setElementSize({
+        element: container.querySelector('[role="list"]')!,
+        height: 100,
+        width: 200
+      });
+    });
+    expect(onResize).toHaveBeenCalledTimes(1);
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 100, width: 200 },
+      { height: 100, width: 50 }
+    );
+  });
+
   test("should render enough rows to fill the available height", () => {
     const onResize = vi.fn();
 

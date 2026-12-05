@@ -1,10 +1,11 @@
-import { render, screen } from "@testing-library/react";
-import { act, createRef, useEffect, useLayoutEffect, useRef } from "react";
+import { act, render, screen } from "@testing-library/react";
+import { createRef, useEffect, useLayoutEffect, useRef } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { EMPTY_OBJECT } from "../../../src/constants";
 import {
   disableResizeObserverForCurrentTest,
   setDefaultElementSize,
+  setElementSize,
   simulateUnsupportedEnvironmentForTest
 } from "../../utils/test/mockResizeObserver";
 import { Grid } from "./Grid";
@@ -39,6 +40,38 @@ describe("Grid", () => {
     setDefaultElementSize({ height: 40, width: 100 });
 
     mountedCells = new Map();
+  });
+
+  test("calls onResize once for each container size change", () => {
+    const onResize = vi.fn();
+    const { container } = render(
+      <Grid
+        cellComponent={CellComponent}
+        cellProps={EMPTY_OBJECT}
+        columnCount={100}
+        columnWidth={25}
+        onResize={onResize}
+        rowCount={100}
+        rowHeight={20}
+      />
+    );
+    expect(onResize).toHaveBeenCalledTimes(1);
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 40, width: 100 },
+      { height: 0, width: 0 }
+    );
+    act(() => {
+      setElementSize({
+        element: container.querySelector('[role="grid"]')!,
+        height: 80,
+        width: 150
+      });
+    });
+    expect(onResize).toHaveBeenCalledTimes(2);
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 80, width: 150 },
+      { height: 40, width: 100 }
+    );
   });
 
   test("should render an empty Grid", () => {
