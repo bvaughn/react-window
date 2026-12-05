@@ -77,7 +77,7 @@ function GridComponent<
     itemCount: columnCount,
     itemProps: cellProps,
     itemSize: columnWidth,
-    onResize,
+    onResize: undefined,
     overscanCount,
     scrollElement
   });

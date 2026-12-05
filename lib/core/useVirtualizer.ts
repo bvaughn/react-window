@@ -73,7 +73,12 @@ export function useVirtualizer<Props extends object>({
       defaultWidth:
         direction === "horizontal" ? defaultContainerSize : undefined,
       element: containerElement,
-      mode: direction === "vertical" ? "only-height" : "only-width",
+      // Resize callbacks report both dimensions even when only one axis is virtualized.
+      mode: onResize
+        ? undefined
+        : direction === "vertical"
+          ? "only-height"
+          : "only-width",
       style: containerStyle
     });
 
