@@ -59,6 +59,40 @@ describe("List", () => {
     expect(items).toHaveLength(0);
   });
 
+  test("should call onResize when the width of a list with a fixed height changes", () => {
+    const onResize = vi.fn();
+
+    const { container } = render(
+      <List
+        onResize={onResize}
+        rowCount={100}
+        rowComponent={RowComponent}
+        rowHeight={25}
+        rowProps={EMPTY_OBJECT}
+        style={{ height: 100 }}
+      />
+    );
+
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 100, width: 50 },
+      expect.anything()
+    );
+    onResize.mockClear();
+
+    act(() => {
+      const listElement = container.querySelector<HTMLElement>('[role="list"]');
+      assert(listElement !== null);
+
+      setElementSize({ element: listElement, height: 100, width: 75 });
+    });
+
+    expect(onResize).toBeCalledTimes(1);
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 100, width: 75 },
+      { height: 100, width: 50 }
+    );
+  });
+
   test("should render enough rows to fill the available height", () => {
     const onResize = vi.fn();
 

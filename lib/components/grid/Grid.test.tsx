@@ -1,12 +1,14 @@
-import { render, screen } from "@testing-library/react";
-import { act, createRef, useEffect, useLayoutEffect, useRef } from "react";
+import { act, render, screen } from "@testing-library/react";
+import { createRef, useEffect, useLayoutEffect, useRef } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { EMPTY_OBJECT } from "../../../src/constants";
 import {
   disableResizeObserverForCurrentTest,
   setDefaultElementSize,
+  setElementSize,
   simulateUnsupportedEnvironmentForTest
 } from "../../utils/test/mockResizeObserver";
+import { assert } from "../../utils/assert";
 import { Grid } from "./Grid";
 import type { CellComponentProps, GridImperativeAPI } from "./types";
 import { useGridCallbackRef } from "./useGridCallbackRef";
@@ -271,6 +273,113 @@ describe("Grid", () => {
       // 4 columns by 4 rows
       expect(container.querySelectorAll('[role="gridcell"]')).toHaveLength(16);
     });
+  });
+
+  test("should call onResize once per resize", () => {
+    const onResize = vi.fn();
+
+    const { container } = render(
+      <Grid
+        cellComponent={CellComponent}
+        cellProps={EMPTY_OBJECT}
+        columnCount={100}
+        columnWidth={25}
+        onResize={onResize}
+        rowCount={100}
+        rowHeight={20}
+      />
+    );
+
+    expect(onResize).toBeCalledTimes(1);
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 40, width: 100 },
+      { height: 0, width: 0 }
+    );
+
+    act(() => {
+      const gridElement = container.querySelector<HTMLElement>('[role="grid"]');
+      assert(gridElement !== null);
+
+      setElementSize({ element: gridElement, height: 60, width: 80 });
+    });
+
+    expect(onResize).toBeCalledTimes(2);
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 60, width: 80 },
+      { height: 40, width: 100 }
+    );
+  });
+
+  test("should call onResize when the size not fixed by style changes", () => {
+    const onResize = vi.fn();
+
+    const { container } = render(
+      <Grid
+        cellComponent={CellComponent}
+        cellProps={EMPTY_OBJECT}
+        columnCount={100}
+        columnWidth={25}
+        onResize={onResize}
+        rowCount={100}
+        rowHeight={20}
+        style={{ width: 100 }}
+      />
+    );
+
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 40, width: 100 },
+      expect.anything()
+    );
+    onResize.mockClear();
+
+    act(() => {
+      const gridElement = container.querySelector<HTMLElement>('[role="grid"]');
+      assert(gridElement !== null);
+
+      setElementSize({ element: gridElement, height: 60, width: 100 });
+    });
+
+    expect(onResize).toBeCalledTimes(1);
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 60, width: 100 },
+      { height: 40, width: 100 }
+    );
+  });
+
+  test("should call onResize once when only the width changes and the height is fixed by style", () => {
+    const onResize = vi.fn();
+
+    const { container } = render(
+      <Grid
+        cellComponent={CellComponent}
+        cellProps={EMPTY_OBJECT}
+        columnCount={100}
+        columnWidth={25}
+        onResize={onResize}
+        rowCount={100}
+        rowHeight={20}
+        style={{ height: 40 }}
+      />
+    );
+
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 40, width: 100 },
+      expect.anything()
+    );
+    onResize.mockClear();
+
+    act(() => {
+      const gridElement = container.querySelector<HTMLElement>('[role="grid"]');
+      assert(gridElement !== null);
+
+      setElementSize({ element: gridElement, height: 40, width: 80 });
+    });
+
+    expect(onResize).toBeCalledTimes(1);
+    expect(onResize).toHaveBeenLastCalledWith(
+      { height: 40, width: 80 },
+      { height: 40, width: 100 }
+    );
   });
 
   test("should pass cellProps to the cellComponent", () => {

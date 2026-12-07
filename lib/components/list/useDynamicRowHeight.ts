@@ -133,7 +133,9 @@ export function useDynamicRowHeight({
           return;
         }
 
-        const { blockSize: height } = borderBoxSize[0];
+        // Block and inline sizes are logical; in vertical writing modes the block size is the element's width
+        const { blockSize, inlineSize } = borderBoxSize[0];
+        const height = isVerticalWritingMode(target) ? inlineSize : blockSize;
         if (!height) {
           // Ignore heights that have not yet been measured (e.g. <img> elements that have not yet loaded)
           return;
@@ -181,7 +183,9 @@ export function useDynamicRowHeight({
 
         const resizeObserver = resizeObserverRef.current?.resizeObserver;
         if (resizeObserver) {
-          resizeObserver.observe(element);
+          // Observe the border box, since that's what is measured
+          // (otherwise e.g. a change in padding or border width would not be reported)
+          resizeObserver.observe(element, { box: "border-box" });
           observed.push([element, resizeObserver]);
         }
       });
@@ -203,5 +207,14 @@ export function useDynamicRowHeight({
       observeRowElements
     }),
     [getAverageRowHeight, getRowHeight, setRowHeight, observeRowElements]
+  );
+}
+
+function isVerticalWritingMode(element: Element): boolean {
+  const { writingMode } = getOwnerWindow(element).getComputedStyle(element);
+
+  // e.g. "vertical-rl", "vertical-lr", "sideways-rl", "sideways-lr"
+  return (
+    writingMode.startsWith("vertical") || writingMode.startsWith("sideways")
   );
 }

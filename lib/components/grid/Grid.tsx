@@ -77,7 +77,8 @@ function GridComponent<
     itemCount: columnCount,
     itemProps: cellProps,
     itemSize: columnWidth,
-    onResize,
+    // Both axes observe the same element; the vertical axis reports resizes (so they are only reported once)
+    onResize: undefined,
     overscanCount,
     scrollElement
   });
