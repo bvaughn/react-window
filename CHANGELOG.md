@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.5.5
 
-- `Grid` calls `onResize` once per resize (rather than once for each axis).
-- `List` calls `onResize` when its width changes, even if `style.height` is a number.
-- `useDynamicRowHeight` measures the physical height of rows with a vertical writing mode (e.g. `writing-mode: vertical-rl`), and observes the border box of rows so that changes to their padding or border width are measured.
+- `Grid` calls `onResize` once per resize (rather than once for each axis). - [#939](https://github.com/bvaughn/react-window/pull/939)
+- `List` calls `onResize` when its width changes, even if `style.height` is a number. - [#939](https://github.com/bvaughn/react-window/pull/939)
+- `useDynamicRowHeight` measures the physical height of rows with a vertical writing mode (e.g. `writing-mode: vertical-rl`), and observes the border box of rows so that changes to their padding or border width are measured. - [#939](https://github.com/bvaughn/react-window/pull/939)
+- Scrolling with `align: "auto"` to a row, column, or cell that is larger than the viewport scrolls to its nearest edge (rather than skipping past its start, or scrolling to its far edge). - [#938](https://github.com/bvaughn/react-window/pull/938)
 
 ## 2.5.4
 
