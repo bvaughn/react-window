@@ -52,12 +52,12 @@ export function getOffsetForIndex<Props extends object>({
 
   // Visibility depends on the row itself, not the estimated scroll extent.
   // For oversized rows, leave the offset alone when the row fills the viewport.
-  const isVisible =
-    bounds.size > containerSize
-      ? containerScrollOffset >= bounds.scrollOffset &&
-        containerScrollOffset <= minOffset
-      : containerScrollOffset >= minOffset &&
-        containerScrollOffset <= bounds.scrollOffset;
+  const isOversized = bounds.size > containerSize;
+  const isVisible = isOversized
+    ? containerScrollOffset >= bounds.scrollOffset &&
+      containerScrollOffset <= minOffset
+    : containerScrollOffset >= minOffset &&
+      containerScrollOffset <= bounds.scrollOffset;
 
   if (align === "smart") {
     align = isVisible ? "auto" : "center";
@@ -79,6 +79,11 @@ export function getOffsetForIndex<Props extends object>({
     default: {
       if (isVisible) {
         return containerScrollOffset;
+      } else if (isOversized) {
+        // The start alignment is the lower offset for an oversized item.
+        return containerScrollOffset < bounds.scrollOffset
+          ? maxOffset
+          : minOffset;
       } else if (containerScrollOffset < minOffset) {
         return minOffset;
       } else {

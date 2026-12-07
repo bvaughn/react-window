@@ -77,6 +77,32 @@ describe("getOffsetForIndex", () => {
       }
     );
 
+    test.each([
+      [350, 400],
+      [550, 500]
+    ])(
+      "auto scrolls from %i to the nearest edge of an oversized row",
+      (offset, expected) => {
+        const itemSize = 200;
+        const cachedBounds = createCachedBounds({
+          itemCount: 10,
+          itemProps: EMPTY_OBJECT,
+          itemSize
+        });
+
+        expect(
+          getOffsetForIndex({
+            ...DEFAULT_ARGS,
+            cachedBounds,
+            itemSize,
+            index: 2,
+            containerSize: 100,
+            containerScrollOffset: offset
+          })
+        ).toBe(expected);
+      }
+    );
+
     function createTestHelper(align: Align) {
       return function testHelperAuto(
         index: number,
