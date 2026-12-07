@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `Grid` calls `onResize` once per resize (rather than once for each axis).
+- `List` calls `onResize` when its width changes, even if `style.height` is a number.
+- `useDynamicRowHeight` measures the physical height of rows with a vertical writing mode (e.g. `writing-mode: vertical-rl`), and observes the border box of rows so that changes to their padding or border width are measured.
+
 ## 2.5.4
 
 - Fix lists and grids with a `scrollElement` not updating their position when content directly before them is removed, or when they are moved ahead of preceding content (e.g. a keyed reorder). - [#935](https://github.com/bvaughn/react-window/pull/935)

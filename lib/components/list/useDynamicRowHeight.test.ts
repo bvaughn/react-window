@@ -1,5 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { createElementInOtherWindow } from "../../utils/test/createElementInOtherWindow";
 import { useDynamicRowHeight } from "./useDynamicRowHeight";
 import { DATA_ATTRIBUTE_LIST_INDEX } from "../../core/itemIndex";
@@ -306,6 +306,54 @@ describe("useDynamicRowHeight", () => {
       expect(result.current.getRowHeight(1)).toBe(20);
     });
 
+    test("should observe the border box", () => {
+      const observe = vi.spyOn(window.ResizeObserver.prototype, "observe");
+
+      const { result } = renderHook(() =>
+        useDynamicRowHeight({
+          defaultRowHeight: 100
+        })
+      );
+
+      const element = createRowElement(0);
+
+      act(() => {
+        result.current.observeRowElements([element]);
+      });
+
+      expect(observe).toHaveBeenCalledWith(element, { box: "border-box" });
+    });
+
+    test.each([
+      "horizontal-tb",
+      "vertical-rl",
+      "vertical-lr",
+      "sideways-rl",
+      "sideways-lr"
+    ])("should measure the physical height of rows (%s)", (writingMode) => {
+      const { result } = renderHook(() =>
+        useDynamicRowHeight({
+          defaultRowHeight: 100
+        })
+      );
+
+      const element = createRowElement(0);
+      element.style.writingMode = writingMode;
+      document.body.appendChild(element);
+      onTestFinished(() => element.remove());
+
+      act(() => {
+        result.current.observeRowElements([element]);
+        setElementSize({
+          element,
+          width: 100,
+          height: 20
+        });
+      });
+
+      expect(result.current.getRowHeight(0)).toBe(20);
+    });
+
     test("should unobserve an element when requested", () => {
       const { result } = renderHook(() =>
         useDynamicRowHeight({
@@ -354,7 +402,7 @@ describe("useDynamicRowHeight", () => {
       unobserveRows = result.current.observeRowElements([element]);
     });
 
-    expect(observe).toHaveBeenCalledWith(element);
+    expect(observe).toHaveBeenCalledWith(element, { box: "border-box" });
 
     unobserveRows();
 
@@ -379,7 +427,7 @@ describe("useDynamicRowHeight", () => {
       result.current.observeRowElements([element]);
     });
 
-    expect(observe).toHaveBeenCalledWith(element);
+    expect(observe).toHaveBeenCalledWith(element, { box: "border-box" });
     expect(disconnect).not.toHaveBeenCalled();
 
     act(() => {
