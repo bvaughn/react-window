@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { createRef, useImperativeHandle, useState, type Ref } from "react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { getRTLOffsetType } from "../../utils/getRTLOffsetType";
 import { mockLayout, mockWindowScroll } from "../../utils/test/mockLayout";
 import {
   setDefaultElementSize,
@@ -9,6 +10,10 @@ import {
 import { useDynamicRowHeight } from "../list/useDynamicRowHeight";
 import type { Virtualizer, VirtualizerOptions } from "./types";
 import { useVirtualizer } from "./useVirtualizer";
+
+vi.mock("../../utils/getRTLOffsetType", () => ({
+  getRTLOffsetType: vi.fn()
+}));
 
 type Options = Omit<VirtualizerOptions, "element">;
 
@@ -22,7 +27,7 @@ function Example({
   useImperativeHandle(virtualizerRef, () => virtualizer, [virtualizer]);
 
   return (
-    <div data-testid="element" ref={setElement}>
+    <div data-testid="element" dir={options.dir} ref={setElement}>
       <div style={{ height: virtualizer.totalSize }}>
         {virtualizer.items.map(({ index, offset, size }) => (
           <div
@@ -48,6 +53,7 @@ function getRenderedItems() {
 
 describe("useVirtualizer", () => {
   beforeEach(() => {
+    vi.mocked(getRTLOffsetType).mockReturnValue("negative");
     setDefaultElementSize({ height: 100, width: 100 });
   });
 
@@ -135,6 +141,26 @@ describe("useVirtualizer", () => {
     );
 
     expect(getRenderedItems()).toEqual([0, 1]);
+  });
+
+  test("should apply defaultScrollOffset as RTL when dir is rtl", () => {
+    setDefaultElementSize({ height: 10, width: 100 });
+
+    const virtualizerRef = createRef<Virtualizer>();
+    render(
+      <Example
+        count={100}
+        defaultScrollOffset={50}
+        dir="rtl"
+        direction="horizontal"
+        itemSize={50}
+        overscanCount={0}
+        virtualizerRef={virtualizerRef}
+      />
+    );
+
+    // RTL scroll offsets are negative
+    expect(screen.getByTestId("element").scrollLeft).toBe(-50);
   });
 
   test("should call onItemsRendered", () => {

@@ -62,6 +62,7 @@ export function useVirtualizer({
     containerElement: element,
     defaultContainerSize: defaultSize,
     defaultScrollOffset,
+    dir,
     direction,
     isRtl: direction === "horizontal" && isRtl,
     itemCount: count,

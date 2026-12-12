@@ -72,6 +72,7 @@ function GridComponent<
     containerStyle: style,
     defaultContainerSize: defaultWidth,
     defaultScrollOffset: defaultScrollLeft,
+    dir,
     direction: "horizontal",
     isRtl,
     itemCount: columnCount,
@@ -346,7 +347,9 @@ function GridComponent<
         }),
         flexGrow: 1,
         overflow: "auto",
-        ...style
+        ...style,
+        // An explicit dir takes precedence over CSS direction
+        ...((dir === "ltr" || dir === "rtl") && { direction: dir })
       }
     },
     cells,

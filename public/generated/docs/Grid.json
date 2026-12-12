@@ -27,6 +27,9 @@
           "content": "<p>Indicates the directionality of grid cells.</p>\n"
         },
         {
+          "content": "<p>When omitted, direction is detected from the computed CSS <code>direction</code> (including <code>dir</code> attributes and <code>direction</code> rules on ancestors).\nWhen specified, it overrides CSS <code>direction</code>, including <code>style.direction</code>.</p>\n"
+        },
+        {
           "content": "<p>The directionality of an ancestor element can't be detected during server rendering;\nspecify this prop explicitly for server-rendered right-to-left grids.</p>\n",
           "intent": "primary"
         },

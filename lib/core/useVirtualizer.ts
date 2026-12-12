@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes
+} from "react";
 import { useIsHydrating } from "../hooks/useIsHydrating";
 import { useIsomorphicLayoutEffect } from "../hooks/useIsomorphicLayoutEffect";
 import { useResizeObserver } from "../hooks/useResizeObserver";
@@ -7,7 +13,7 @@ import type { Align } from "../types";
 import { adjustScrollOffsetForRtl } from "../utils/adjustScrollOffsetForRtl";
 import { getOwnerWindow } from "../utils/getOwnerWindow";
 import { getResizeObserverClass } from "../utils/getResizeObserverClass";
-import { isRtl as isRtlUtil } from "../utils/isRtl";
+import { resolveIsRtl } from "../utils/isRtl";
 import { observePrecedingContent } from "../utils/observePrecedingContent";
 import {
   getScrollPadding,
@@ -32,6 +38,7 @@ export function useVirtualizer<Props extends object>({
   containerStyle,
   defaultContainerSize = 0,
   defaultScrollOffset = 0,
+  dir,
   direction,
   isRtl = false,
   itemCount,
@@ -45,6 +52,7 @@ export function useVirtualizer<Props extends object>({
   containerStyle?: CSSProperties;
   defaultContainerSize?: number;
   defaultScrollOffset?: number;
+  dir?: HTMLAttributes<HTMLElement>["dir"];
   direction: Direction;
   isRtl?: boolean;
   itemCount: number;
@@ -219,9 +227,10 @@ export function useVirtualizer<Props extends object>({
       return;
     }
 
-    // The isRtl prop may not have been updated yet if the direction is inherited from an ancestor
+    // An explicit dir wins; otherwise the computed direction is used (it is what the browser lays out and scrolls with).
+    // It is read from the DOM because the isRtl prop may not have been updated yet if the direction is inherited.
     const isRtlContainer =
-      direction === "horizontal" && isRtlUtil(containerElement);
+      direction === "horizontal" && resolveIsRtl(containerElement, dir);
 
     const currentScrollOffset = adjustScrollOffsetForRtl({
       containerElement,

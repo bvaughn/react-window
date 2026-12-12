@@ -144,6 +144,9 @@ export type GridProps<
   /**
    * Indicates the directionality of grid cells.
    *
+   * When omitted, direction is detected from the computed CSS `direction` (including `dir` attributes and `direction` rules on ancestors).
+   * When specified, it overrides CSS `direction`, including `style.direction`.
+   *
    * ℹ️ The directionality of an ancestor element can't be detected during server rendering;
    * specify this prop explicitly for server-rendered right-to-left grids.
    *

@@ -60,6 +60,37 @@ describe("Grid", () => {
     expect(items).toHaveLength(0);
   });
 
+  test("should let an explicit dir win over CSS direction", () => {
+    const style = document.createElement("style");
+    style.textContent = ".ltr-grid { direction: ltr; }";
+    document.head.appendChild(style);
+
+    try {
+      render(
+        <Grid
+          cellComponent={CellComponent}
+          cellProps={EMPTY_OBJECT}
+          className="ltr-grid"
+          columnCount={10}
+          columnWidth={25}
+          dir="rtl"
+          overscanCount={0}
+          rowCount={10}
+          rowHeight={20}
+          style={{ direction: "ltr" }}
+        />
+      );
+
+      const grid = screen.getByRole("grid");
+      expect(grid.style.direction).toBe("rtl");
+
+      // RTL cells are positioned from the right
+      expect(screen.getAllByRole("gridcell")[0].style.right).toBe("0px");
+    } finally {
+      style.remove();
+    }
+  });
+
   test("should render extra cells for overscan", () => {
     render(
       <Grid

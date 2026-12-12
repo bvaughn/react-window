@@ -125,6 +125,8 @@ Grid will automatically re-render cells when values in this object change.</p>
     <tr>
       <td>dir</td>
       <td><p>Indicates the directionality of grid cells.</p>
+<p>When omitted, direction is detected from the computed CSS <code>direction</code> (including <code>dir</code> attributes and <code>direction</code> rules on ancestors).
+When specified, it overrides CSS <code>direction</code>, including <code>style.direction</code>.</p>
 <p>ℹ️ The directionality of an ancestor element can&#39;t be detected during server rendering;
 specify this prop explicitly for server-rendered right-to-left grids.</p>
 <p>ℹ️ See HTML <code>dir</code> <a href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/dir">global attribute</a> for more information.</p>
@@ -560,7 +562,9 @@ this determines how many items are initially rendered.</p>
     </tr>
     <tr>
       <td>dir?</td>
-      <td><p>Direction of horizontal content; detected from the element (or its ancestors) by default.</p>
+      <td><p>Direction of horizontal content.
+When omitted, it is detected from the element&#39;s CSS <code>direction</code> (including <code>dir</code> attributes on it or its ancestors).
+When specified, it overrides detection; render the element with a matching direction (e.g. <code>dir={dir}</code>).</p>
 </td>
     </tr>
     <tr>

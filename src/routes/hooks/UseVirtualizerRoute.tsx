@@ -62,8 +62,11 @@ export default function UseVirtualizerRoute() {
           rendered.
         </HookSignatureItem>
         <HookSignatureItem name="dir" optional type='"ltr" | "rtl"'>
-          Direction of horizontal content; detected from the element (or its
-          ancestors) by default.
+          Direction of horizontal content. When omitted, it is detected from the
+          element's CSS <code>direction</code> (including <code>dir</code>{" "}
+          attributes on it or its ancestors). When specified, it overrides
+          detection; render the element with a matching direction (e.g.{" "}
+          <code>dir={"{dir}"}</code>).
         </HookSignatureItem>
         <HookSignatureItem
           defaultValue='"vertical"'

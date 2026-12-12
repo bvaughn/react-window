@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `Grid` and horizontal `useVirtualizer` detect right-to-left direction set with CSS (e.g. `direction: rtl` on an ancestor), not only with the `dir` attribute. - [#940](https://github.com/bvaughn/react-window/pull/940)
+- `Grid` sets an inline `direction` style when its `dir` prop is `"ltr"` or `"rtl"`, so an explicit `dir` takes precedence over CSS `direction` rules (and `style.direction`). `useVirtualizer` also gives an explicit `dir` precedence when applying `defaultScrollOffset`. - [#940](https://github.com/bvaughn/react-window/pull/940)
+
 ## 2.5.5
 
 - `Grid` calls `onResize` once per resize (rather than once for each axis). - [#939](https://github.com/bvaughn/react-window/pull/939)

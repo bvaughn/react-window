@@ -17,6 +17,8 @@ function getParams() {
   return {
     align: (params.get("align") ?? "start") as Align,
     columnIndex: Number(params.get("column") ?? 30),
+    cssLtr: params.has("css-ltr"),
+    cssRtl: params.has("css-rtl"),
     dir: params.get("dir") === "rtl" ? ("rtl" as const) : undefined,
     dynamic: params.has("dynamic"),
     element: params.has("element"),
@@ -183,7 +185,7 @@ function Row({
 }
 
 export function GridScrollElementRoute() {
-  const { align, columnIndex, dir, full, index } = getParams();
+  const { align, columnIndex, cssLtr, cssRtl, dir, full, index } = getParams();
   const gridRef = useGridRef(null);
 
   // Content can only be scrolled to on the document's end side, so an RTL page needs an RTL document
@@ -192,6 +194,13 @@ export function GridScrollElementRoute() {
       document.documentElement.dir = dir;
     }
   }, [dir]);
+
+  // Direction set with CSS (rather than the dir attribute or prop) on an ancestor
+  useLayoutEffect(() => {
+    if (cssRtl) {
+      document.documentElement.style.direction = "rtl";
+    }
+  }, [cssRtl]);
 
   return (
     <div>
@@ -221,8 +230,14 @@ export function GridScrollElementRoute() {
         overscanCount={0}
         rowCount={500}
         rowHeight={30}
-        scrollElement="window"
-        style={full ? { width: "max-content" } : undefined}
+        scrollElement={cssLtr ? undefined : "window"}
+        style={
+          cssLtr
+            ? { direction: "ltr", width: 600 }
+            : full
+              ? { width: "max-content" }
+              : undefined
+        }
       />
       <Spacer />
     </div>
