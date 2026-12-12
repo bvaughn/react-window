@@ -410,6 +410,63 @@ test.describe("Grid with window scrollElement", () => {
       )
     ).toBeLessThanOrEqual(1);
   });
+
+  test("RTL set with CSS on an ancestor (no dir attribute) scrolls with the page", async ({
+    page
+  }) => {
+    await page.goto(`${HOST}/grid-scroll-element?full&css-rtl`);
+    await settle(page);
+    expect(
+      await page.evaluate(() => document.documentElement.hasAttribute("dir"))
+    ).toBe(false);
+    expect((await getGridState(page)).uncovered).toBe(0);
+
+    for (const x of [-500, -4321, -9000]) {
+      await page.evaluate((x) => window.scrollTo(x, 1000), x);
+      await settle(page);
+      expect((await getGridState(page)).uncovered, `x=${x}`).toBe(0);
+    }
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.getByText("Jump", { exact: true }).click();
+    await settle(page);
+    const cell = await page.evaluate(() =>
+      document
+        .querySelector('[data-row="250"][data-column="30"]')
+        ?.getBoundingClientRect()
+        .toJSON()
+    );
+    expect(cell).toBeDefined();
+    // RTL "start" is the right edge of the viewport
+    expect(
+      Math.abs(
+        cell.right -
+          (await page.evaluate(() => document.documentElement.clientWidth))
+      )
+    ).toBeLessThanOrEqual(1);
+  });
+
+  test("CSS direction: ltr overrides an RTL dir attribute on an ancestor", async ({
+    page
+  }) => {
+    await page.goto(`${HOST}/grid-scroll-element?dir=rtl&css-ltr`);
+    await settle(page);
+
+    const { gridLeft, cellLeft, scrollLeft } = await page.evaluate(() => {
+      const grid = document.querySelector<HTMLElement>('[role="grid"]')!;
+      const cell = grid.querySelector<HTMLElement>(
+        '[data-row="0"][data-column="0"]'
+      )!;
+      return {
+        cellLeft: cell.getBoundingClientRect().left,
+        gridLeft: grid.getBoundingClientRect().left,
+        scrollLeft: grid.scrollLeft
+      };
+    });
+    // LTR: the first column is at the grid's left edge, at the start of the scroll range
+    expect(Math.abs(cellLeft - gridLeft)).toBeLessThanOrEqual(2);
+    expect(scrollLeft).toBe(0);
+  });
 });
 
 test.describe("content before the list changes size without re-rendering it", () => {

@@ -1,3 +1,4 @@
+import type { HTMLAttributes } from "react";
 import { getOwnerWindow } from "./getOwnerWindow";
 
 export function isRtl(element: HTMLElement) {
@@ -23,4 +24,12 @@ export function isRtl(element: HTMLElement) {
   }
 
   return false;
+}
+
+// An explicit direction always wins; otherwise ("auto" or undefined) it is detected from the DOM
+export function resolveIsRtl(
+  element: HTMLElement,
+  dir?: HTMLAttributes<HTMLElement>["dir"]
+) {
+  return dir === "rtl" || dir === "ltr" ? dir === "rtl" : isRtl(element);
 }

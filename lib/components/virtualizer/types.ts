@@ -21,7 +21,9 @@ export type VirtualizerOptions = {
   defaultSize?: number;
 
   /**
-   * Direction of horizontal content; detected from the element (or its ancestors) by default.
+   * Direction of horizontal content.
+   * When omitted, it is detected from the element's CSS `direction` (including `dir` attributes on it or its ancestors).
+   * When specified, it overrides detection; render the element with a matching direction (e.g. `dir={dir}`).
    */
   dir?: "ltr" | "rtl";
 
