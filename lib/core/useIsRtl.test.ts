@@ -24,6 +24,32 @@ describe("useIsRtl", () => {
     expect(result.current).toBe(false);
   });
 
+  test("should read direction set with CSS when no explicit prop provided", () => {
+    const ancestor = document.createElement("div");
+    ancestor.style.direction = "rtl";
+
+    const element = document.createElement("div");
+    ancestor.appendChild(element);
+
+    const { result, rerender } = renderHook(
+      (element: HTMLElement) => useIsRtl(element, undefined),
+      { initialProps: element }
+    );
+
+    expect(result.current).toBe(true);
+
+    // CSS direction overrides an inherited dir attribute
+    const rtlAncestor = document.createElement("div");
+    rtlAncestor.dir = "rtl";
+
+    const ltrElement = document.createElement("div");
+    ltrElement.style.direction = "ltr";
+    rtlAncestor.appendChild(ltrElement);
+
+    rerender(ltrElement);
+    expect(result.current).toBe(false);
+  });
+
   test("should update when an explicit direction changes", () => {
     const element = document.createElement("div");
 
