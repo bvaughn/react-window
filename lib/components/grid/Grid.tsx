@@ -54,7 +54,7 @@ function GridComponent<
 
   const [element, setElement] = useState<HTMLDivElement | null>(null);
 
-  const isRtl = useIsRtl(element, dir);
+  const isRtl = useIsRtl(element, dir, style?.direction);
 
   // TODO With a scrollElement, each virtualizer (one per axis) separately adds scroll/resize listeners,
   // observes preceding content, and measures the grid and scroll element after every render and scroll event.

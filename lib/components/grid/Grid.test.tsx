@@ -91,6 +91,37 @@ describe("Grid", () => {
     }
   });
 
+  test("should reposition cells when the grid's CSS direction changes", () => {
+    const props = {
+      cellComponent: CellComponent,
+      cellProps: EMPTY_OBJECT,
+      columnCount: 10,
+      columnWidth: 25,
+      overscanCount: 0,
+      rowCount: 10,
+      rowHeight: 20
+    };
+    const { rerender } = render(
+      <Grid {...props} style={{ direction: "ltr" }} />
+    );
+
+    expect(screen.getByText("Cell 0,1").style.transform).toBe(
+      "translate(25px, 0px)"
+    );
+
+    rerender(<Grid {...props} style={{ direction: "rtl" }} />);
+    expect(screen.getByText("Cell 0,1").style.right).toBe("0px");
+    expect(screen.getByText("Cell 0,1").style.transform).toBe(
+      "translate(-25px, 0px)"
+    );
+
+    rerender(<Grid {...props} />);
+    expect(screen.getByText("Cell 0,1").style.left).toBe("0px");
+    expect(screen.getByText("Cell 0,1").style.transform).toBe(
+      "translate(25px, 0px)"
+    );
+  });
+
   test("should render extra cells for overscan", () => {
     render(
       <Grid

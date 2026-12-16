@@ -1,10 +1,11 @@
-import { useState, type HTMLAttributes } from "react";
+import { useState, type CSSProperties, type HTMLAttributes } from "react";
 import { useIsomorphicLayoutEffect } from "../hooks/useIsomorphicLayoutEffect";
 import { resolveIsRtl } from "../utils/isRtl";
 
 export function useIsRtl(
   element: HTMLElement | null,
-  dir: HTMLAttributes<HTMLElement>["dir"]
+  dir: HTMLAttributes<HTMLElement>["dir"],
+  styleDirection?: CSSProperties["direction"]
 ) {
   const [value, setValue] = useState(dir === "rtl");
 
@@ -14,7 +15,7 @@ export function useIsRtl(
     } else if (dir === "rtl" || dir === "ltr") {
       setValue(dir === "rtl");
     }
-  }, [dir, element]);
+  }, [dir, element, styleDirection]);
 
   return value;
 }
