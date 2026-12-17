@@ -66,7 +66,8 @@ export default function UseVirtualizerRoute() {
           element's CSS <code>direction</code> (including <code>dir</code>{" "}
           attributes on it or its ancestors). When specified, it overrides
           detection; render the element with a matching direction (e.g.{" "}
-          <code>dir={"{dir}"}</code>).
+          <code>dir={"{dir}"}</code>). Detection happens once, when the element
+          mounts; if direction can change after that, specify this option.
         </HookSignatureItem>
         <HookSignatureItem
           defaultValue='"vertical"'

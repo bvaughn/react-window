@@ -24,6 +24,7 @@ export type VirtualizerOptions = {
    * Direction of horizontal content.
    * When omitted, it is detected from the element's CSS `direction` (including `dir` attributes on it or its ancestors).
    * When specified, it overrides detection; render the element with a matching direction (e.g. `dir={dir}`).
+   * Detection happens once, when the element mounts; if direction can change after that, specify this option.
    */
   dir?: "ltr" | "rtl";
 

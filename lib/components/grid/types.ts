@@ -147,6 +147,8 @@ export type GridProps<
    * When omitted, direction is detected from the computed CSS `direction` (including `dir` attributes and `direction` rules on ancestors).
    * When specified, it overrides CSS `direction`, including `style.direction`.
    *
+   * ℹ️ Detected direction is read once, when the grid mounts; if direction can change while the grid is mounted (e.g. a locale switch), specify this prop.
+   *
    * ℹ️ The directionality of an ancestor element can't be detected during server rendering;
    * specify this prop explicitly for server-rendered right-to-left grids.
    *
