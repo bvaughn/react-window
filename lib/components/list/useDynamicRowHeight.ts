@@ -149,6 +149,7 @@ export function useDynamicRowHeight({
   // Rows may be rendered into another window (e.g. a popup rendered into via a portal),
   // and observers only report on elements in documents they belong to
   const resizeObserverRef = useRef<{
+    key: string | number | undefined;
     resizeObserver: ResizeObserver;
     view: Window;
   } | null>(null);
@@ -168,13 +169,17 @@ export function useDynamicRowHeight({
       elements.forEach((element) => {
         const view = getOwnerWindow(element);
 
-        // Rows from one list share a window, so this only happens if the list moves to another window
-        if (resizeObserverRef.current?.view !== view) {
+        // A new cache needs fresh measurements even for rows that haven't resized.
+        if (
+          resizeObserverRef.current?.view !== view ||
+          resizeObserverRef.current.key !== key
+        ) {
           resizeObserverRef.current?.resizeObserver.disconnect();
 
           const ResizeObserverClass = getResizeObserverClass(element);
           resizeObserverRef.current = ResizeObserverClass
             ? {
+                key,
                 resizeObserver: new ResizeObserverClass(resizeObserverCallback),
                 view
               }
@@ -196,7 +201,7 @@ export function useDynamicRowHeight({
         );
       };
     },
-    [resizeObserverCallback]
+    [key, resizeObserverCallback]
   );
 
   return useMemo<DynamicRowHeight>(
