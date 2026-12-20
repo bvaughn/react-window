@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "../../hooks/useIsomorphicLayoutEffect";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { getOwnerWindow } from "../../utils/getOwnerWindow";
 import { getResizeObserverClass } from "../../utils/getResizeObserverClass";
@@ -153,6 +154,9 @@ export function useDynamicRowHeight({
     view: Window;
   } | null>(null);
 
+  // Rows currently being observed (and the observer observing each)
+  const observedElementsRef = useRef(new Map<Element, ResizeObserver>());
+
   useEffect(
     () => () => {
       resizeObserverRef.current?.resizeObserver.disconnect();
@@ -187,17 +191,33 @@ export function useDynamicRowHeight({
           // (otherwise e.g. a change in padding or border width would not be reported)
           resizeObserver.observe(element, { box: "border-box" });
           observed.push([element, resizeObserver]);
+          observedElementsRef.current.set(element, resizeObserver);
         }
       });
 
       return () => {
-        observed.forEach(([element, resizeObserver]) =>
-          resizeObserver.unobserve(element)
-        );
+        observed.forEach(([element, resizeObserver]) => {
+          resizeObserver.unobserve(element);
+          if (observedElementsRef.current.get(element) === resizeObserver) {
+            observedElementsRef.current.delete(element);
+          }
+        });
       };
     },
     [resizeObserverCallback]
   );
+
+  // Changing the key clears measured heights, but rows that stay mounted won't resize and so won't be reported again;
+  // observing them again reports their current sizes into the new cache
+  useIsomorphicLayoutEffect(() => {
+    const resizeObserver = resizeObserverRef.current?.resizeObserver;
+    observedElementsRef.current.forEach((observer, element) => {
+      if (observer === resizeObserver) {
+        resizeObserver.unobserve(element);
+        resizeObserver.observe(element, { box: "border-box" });
+      }
+    });
+  }, [key]);
 
   return useMemo<DynamicRowHeight>(
     () => ({

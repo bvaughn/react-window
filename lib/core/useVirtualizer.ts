@@ -263,9 +263,15 @@ export function useVirtualizer<Props extends object>({
     } else {
       containerElement.scrollLeft = scrollOffset;
     }
-    // Intentionally only run when the container element mounts or items first become available
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [containerElement, itemCount]);
+    // hasAppliedDefaultScrollOffsetRef ensures this only scrolls once, however often it runs
+  }, [
+    containerElement,
+    defaultScrollOffset,
+    dir,
+    direction,
+    isScrollElementMode,
+    itemCount
+  ]);
 
   useIsomorphicLayoutEffect(() => {
     if (isScrollElementMode && containerElement && scrollTarget) {

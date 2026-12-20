@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `useVirtualizer` remeasures items that are still mounted when the `key` of `useDynamicRowHeight` changes, so they no longer use the default row height until they resize. - [#942](https://github.com/bvaughn/react-window/pull/942)
+
 ## 2.5.6
 
 - `Grid` and horizontal `useVirtualizer` detect right-to-left direction set with CSS (e.g. `direction: rtl` on an ancestor), not only with the `dir` attribute. - [#940](https://github.com/bvaughn/react-window/pull/940)

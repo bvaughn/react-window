@@ -258,11 +258,16 @@ describe("useVirtualizer", () => {
 
   describe("dynamic item sizes", () => {
     function DynamicExample({
+      cacheKey,
       virtualizerRef
     }: {
+      cacheKey?: string;
       virtualizerRef?: Ref<Virtualizer>;
     }) {
-      const itemSize = useDynamicRowHeight({ defaultRowHeight: 25 });
+      const itemSize = useDynamicRowHeight({
+        defaultRowHeight: 25,
+        key: cacheKey
+      });
       return (
         <Example
           count={100}
@@ -303,6 +308,26 @@ describe("useVirtualizer", () => {
         { index: 1, offset: 70, size: 25 }
       ]);
       expect(getRenderedItems()).toEqual([0, 1, 2]);
+    });
+
+    test("should remeasure mounted items when the height cache key changes", () => {
+      setElementSizeFunction((element) => {
+        if (element.getAttribute("data-testid") === "item") {
+          const height = element.getAttribute("data-index") === "0" ? 70 : 25;
+          return new DOMRect(0, 0, 100, height);
+        }
+      });
+      const virtualizerRef = createRef<Virtualizer>();
+      const { rerender } = render(
+        <DynamicExample cacheKey="a" virtualizerRef={virtualizerRef} />
+      );
+      const first = screen.getAllByTestId("item")[0];
+      expect(virtualizerRef.current?.items[1].offset).toBe(70);
+
+      rerender(<DynamicExample cacheKey="b" virtualizerRef={virtualizerRef} />);
+
+      expect(screen.getAllByTestId("item")[0]).toBe(first);
+      expect(virtualizerRef.current?.items[1].offset).toBe(70);
     });
 
     test("should stop observing items that unmount", () => {
