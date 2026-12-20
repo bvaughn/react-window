@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "../../hooks/useIsomorphicLayoutEffect";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { getOwnerWindow } from "../../utils/getOwnerWindow";
 import { getResizeObserverClass } from "../../utils/getResizeObserverClass";
@@ -149,10 +150,12 @@ export function useDynamicRowHeight({
   // Rows may be rendered into another window (e.g. a popup rendered into via a portal),
   // and observers only report on elements in documents they belong to
   const resizeObserverRef = useRef<{
-    key: string | number | undefined;
     resizeObserver: ResizeObserver;
     view: Window;
   } | null>(null);
+
+  // Rows currently being observed (and the observer observing each)
+  const observedElementsRef = useRef(new Map<Element, ResizeObserver>());
 
   useEffect(
     () => () => {
@@ -169,17 +172,13 @@ export function useDynamicRowHeight({
       elements.forEach((element) => {
         const view = getOwnerWindow(element);
 
-        // A new cache needs fresh measurements even for rows that haven't resized.
-        if (
-          resizeObserverRef.current?.view !== view ||
-          resizeObserverRef.current.key !== key
-        ) {
+        // Rows from one list share a window, so this only happens if the list moves to another window
+        if (resizeObserverRef.current?.view !== view) {
           resizeObserverRef.current?.resizeObserver.disconnect();
 
           const ResizeObserverClass = getResizeObserverClass(element);
           resizeObserverRef.current = ResizeObserverClass
             ? {
-                key,
                 resizeObserver: new ResizeObserverClass(resizeObserverCallback),
                 view
               }
@@ -192,17 +191,33 @@ export function useDynamicRowHeight({
           // (otherwise e.g. a change in padding or border width would not be reported)
           resizeObserver.observe(element, { box: "border-box" });
           observed.push([element, resizeObserver]);
+          observedElementsRef.current.set(element, resizeObserver);
         }
       });
 
       return () => {
-        observed.forEach(([element, resizeObserver]) =>
-          resizeObserver.unobserve(element)
-        );
+        observed.forEach(([element, resizeObserver]) => {
+          resizeObserver.unobserve(element);
+          if (observedElementsRef.current.get(element) === resizeObserver) {
+            observedElementsRef.current.delete(element);
+          }
+        });
       };
     },
-    [key, resizeObserverCallback]
+    [resizeObserverCallback]
   );
+
+  // Changing the key clears measured heights, but rows that stay mounted won't resize and so won't be reported again;
+  // observing them again reports their current sizes into the new cache
+  useIsomorphicLayoutEffect(() => {
+    const resizeObserver = resizeObserverRef.current?.resizeObserver;
+    observedElementsRef.current.forEach((observer, element) => {
+      if (observer === resizeObserver) {
+        resizeObserver.unobserve(element);
+        resizeObserver.observe(element, { box: "border-box" });
+      }
+    });
+  }, [key]);
 
   return useMemo<DynamicRowHeight>(
     () => ({
