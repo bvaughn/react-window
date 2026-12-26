@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, onTestFinished, test } from "vitest";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
 import { useIsScrolling } from "./useIsScrolling";
 
 describe("useIsScrolling", () => {
@@ -96,6 +96,68 @@ describe("useIsScrolling", () => {
     });
     expect(result.current).toBe(false);
   });
+
+  test("should not reset native scroll tracking when the fallback delay changes", () => {
+    const target = createElement();
+    const { rerender, result } = renderHook(
+      ({ delay }) => useIsScrolling(target, { delay }),
+      { initialProps: { delay: 150 } }
+    );
+
+    act(() => {
+      target.dispatchEvent(new Event("scroll"));
+    });
+    expect(result.current).toBe(true);
+
+    rerender({ delay: 300 });
+    expect(result.current).toBe(true);
+
+    act(() => {
+      target.dispatchEvent(new Event("scrollend"));
+    });
+    expect(result.current).toBe(false);
+  });
+
+  test.each([
+    [150, 300],
+    [300, 150]
+  ])(
+    "should use a changed fallback delay from %i to %i without dropping scroll state",
+    (initialDelay, nextDelay) => {
+      simulateNoScrollEndSupport();
+      vi.useFakeTimers({
+        toFake: ["performance", "requestAnimationFrame", "cancelAnimationFrame"]
+      });
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+
+      const target = createElement();
+      const { rerender, result } = renderHook(
+        ({ delay }) => useIsScrolling(target, { delay }),
+        { initialProps: { delay: initialDelay } }
+      );
+
+      act(() => {
+        target.dispatchEvent(new Event("scroll"));
+        vi.advanceTimersByTime(50);
+      });
+      expect(result.current).toBe(true);
+
+      rerender({ delay: nextDelay });
+      expect(result.current).toBe(true);
+
+      act(() => {
+        vi.advanceTimersByTime(nextDelay - 51);
+      });
+      expect(result.current).toBe(true);
+
+      act(() => {
+        vi.advanceTimersByTime(17);
+      });
+      expect(result.current).toBe(false);
+    }
+  );
 
   test("should reset when the target changes", () => {
     const first = createElement();

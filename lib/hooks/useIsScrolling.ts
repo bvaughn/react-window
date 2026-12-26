@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getOwnerWindow } from "../utils/getOwnerWindow";
 import { useIsomorphicLayoutEffect } from "./useIsomorphicLayoutEffect";
+import { useStableCallback } from "./useStableCallback";
 
 /**
  * Tracks whether an element (or the window) is currently scrolling,
@@ -30,6 +31,8 @@ export function useIsScrolling(
   } = {}
 ): boolean {
   const [isScrolling, setIsScrolling] = useState(false);
+  // Changing the fallback delay should not interrupt an active scroll.
+  const getDelay = useStableCallback(() => delay);
 
   useIsomorphicLayoutEffect(() => {
     if (!target) {
@@ -48,7 +51,7 @@ export function useIsScrolling(
 
     // Timeouts can be starved while scrolling (see issue #106), so check the elapsed time each frame instead
     const checkForScrollEnd = () => {
-      if (performance.now() - lastScrollTime >= delay) {
+      if (performance.now() - lastScrollTime >= getDelay()) {
         animationFrameId = undefined;
         setIsScrolling(false);
       } else {
@@ -87,7 +90,7 @@ export function useIsScrolling(
       // A different target (or none) isn't scrolling yet
       setIsScrolling(false);
     };
-  }, [delay, target]);
+  }, [getDelay, target]);
 
   return isScrolling;
 }
