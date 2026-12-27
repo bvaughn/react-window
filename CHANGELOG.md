@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `useIsScrolling` no longer resets to `false` during an active scroll when its `delay` option changes. - [#943](https://github.com/bvaughn/react-window/pull/943)
+
 ## 2.5.7
 
 - `useVirtualizer` remeasures items that are still mounted when the `key` of `useDynamicRowHeight` changes, so they no longer use the default row height until they resize. - [#942](https://github.com/bvaughn/react-window/pull/942)
