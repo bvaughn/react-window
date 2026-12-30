@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `useDynamicRowHeight` applies row measurements that are reported together in a single update, rather than copying its cache of row heights once per row. - [#944](https://github.com/bvaughn/react-window/pull/944)
+
 ## 2.5.7
 
 - `useVirtualizer` remeasures items that are still mounted when the `key` of `useDynamicRowHeight` changes, so they no longer use the default row height until they resize. - [#942](https://github.com/bvaughn/react-window/pull/942)

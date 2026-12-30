@@ -288,16 +288,17 @@ describe("useDynamicRowHeight", () => {
       });
 
       const iterator = vi.spyOn(Map.prototype, Symbol.iterator);
+      onTestFinished(() => iterator.mockRestore());
+      const countCopies = () =>
+        iterator.mock.contexts.filter(
+          (map) => map instanceof Map && map.size === 10000
+        ).length;
       const measure = () =>
         setElementSizeFunction(
           (element) => new DOMRect(0, 0, 100, 20 + rows.indexOf(element))
         );
       act(measure);
-      const copies = iterator.mock.contexts.filter(
-        (map) => map instanceof Map && map.size === 10000
-      ).length;
-      iterator.mockRestore();
-      expect(copies).toBe(1);
+      expect(countCopies()).toBe(1);
       expect(previous.getRowHeight(0)).toBe(100);
       expect(result.current.getRowHeight(0)).toBe(20);
       expect(result.current.getRowHeight(49)).toBe(69);
@@ -305,6 +306,7 @@ describe("useDynamicRowHeight", () => {
       const updated = result.current;
       act(measure);
       expect(result.current).toBe(updated);
+      expect(countCopies()).toBe(1);
     });
 
     test("should update cache when an observed element is resized", () => {

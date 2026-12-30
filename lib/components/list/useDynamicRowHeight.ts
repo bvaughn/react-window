@@ -150,18 +150,23 @@ export function useDynamicRowHeight({
         return;
       }
 
-      // Read the DOM above, then copy the cache at most once per delivery.
+      // Read the DOM above, then copy the cache at most once per delivery,
+      // and only if a height changed.
       setState((prevState) => {
-        let map = prevState.map;
+        let nextMap = prevState.map;
+
         measurements.forEach((height, index) => {
-          if (map.get(index) !== height) {
-            if (map === prevState.map) {
-              map = new Map(map);
+          if (nextMap.get(index) !== height) {
+            if (nextMap === prevState.map) {
+              nextMap = new Map(prevState.map);
             }
-            map.set(index, height);
+            nextMap.set(index, height);
           }
         });
-        return map === prevState.map ? prevState : { ...prevState, map };
+
+        return nextMap === prevState.map
+          ? prevState
+          : { ...prevState, map: nextMap };
       });
     }
   );
