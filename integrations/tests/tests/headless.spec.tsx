@@ -170,22 +170,31 @@ test.describe("useIsScrolling", () => {
         (window as unknown as { values: string[] }).values = values;
       });
 
+      const getValues = () =>
+        page.evaluate(() => (window as unknown as { values: string[] }).values);
+
       // Scroll over several frames (headless Chrome applies wheel events instantly,
-      // in which case React batches the start and end of scrolling into a single update)
-      await page.evaluate((element) => {
-        const target = element
-          ? document.querySelector('[data-testid="scroller"]')!
-          : window;
-        target.scrollTo({ behavior: "smooth", top: 3000 });
-      }, element);
-      await expect(indicator).toHaveText("false");
-      await expect
-        .poll(() =>
-          page.evaluate(
-            () => (window as unknown as { values: string[] }).values
-          )
-        )
-        .toEqual(["true", "false"]);
+      // in which case React batches the start and end of scrolling into a single update).
+      // Smooth scrolling can also be batched if the browser is busy (e.g. in CI);
+      // the value never changes in that case, so scroll again (in the other direction).
+      let top = 0;
+      await expect(async () => {
+        top = top === 0 ? 3000 : 0;
+        await page.evaluate(
+          ({ element, top }) => {
+            const target = element
+              ? document.querySelector('[data-testid="scroller"]')!
+              : window;
+            target.scrollTo({ behavior: "smooth", top });
+          },
+          { element, top }
+        );
+        await expect
+          .poll(async () => (await getValues()).length, { timeout: 2000 })
+          .toBeGreaterThan(0);
+      }).toPass();
+
+      await expect.poll(getValues).toEqual(["true", "false"]);
     });
   }
 });
