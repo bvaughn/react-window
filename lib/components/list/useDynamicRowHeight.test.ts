@@ -3,7 +3,10 @@ import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { createElementInOtherWindow } from "../../utils/test/createElementInOtherWindow";
 import { useDynamicRowHeight } from "./useDynamicRowHeight";
 import { DATA_ATTRIBUTE_LIST_INDEX } from "../../core/itemIndex";
-import { setElementSize } from "../../utils/test/mockResizeObserver";
+import {
+  setElementSize,
+  setElementSizeFunction
+} from "../../utils/test/mockResizeObserver";
 import { NOOP_FUNCTION } from "../../../src/constants";
 
 describe("useDynamicRowHeight", () => {
@@ -268,6 +271,43 @@ describe("useDynamicRowHeight", () => {
       element.setAttribute(DATA_ATTRIBUTE_LIST_INDEX, "" + index);
       return element;
     }
+
+    test("applies a resize batch without copying the cache for every row", () => {
+      const { result } = renderHook(() =>
+        useDynamicRowHeight({
+          defaultRowHeight: 100,
+          initialRowHeights: Array(10000).fill(100)
+        })
+      );
+      const rows: HTMLElement[] = Array.from({ length: 50 }, (_, i) =>
+        createRowElement(i)
+      );
+      const previous = result.current;
+      act(() => {
+        result.current.observeRowElements(rows);
+      });
+
+      const iterator = vi.spyOn(Map.prototype, Symbol.iterator);
+      onTestFinished(() => iterator.mockRestore());
+      const countCopies = () =>
+        iterator.mock.contexts.filter(
+          (map) => map instanceof Map && map.size === 10000
+        ).length;
+      const measure = () =>
+        setElementSizeFunction(
+          (element) => new DOMRect(0, 0, 100, 20 + rows.indexOf(element))
+        );
+      act(measure);
+      expect(countCopies()).toBe(1);
+      expect(previous.getRowHeight(0)).toBe(100);
+      expect(result.current.getRowHeight(0)).toBe(20);
+      expect(result.current.getRowHeight(49)).toBe(69);
+      expect(result.current.getRowHeight(50)).toBe(100);
+      const updated = result.current;
+      act(measure);
+      expect(result.current).toBe(updated);
+      expect(countCopies()).toBe(1);
+    });
 
     test("should update cache when an observed element is resized", () => {
       const { result } = renderHook(() =>

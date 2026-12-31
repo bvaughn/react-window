@@ -124,6 +124,7 @@ export function useDynamicRowHeight({
         return;
       }
 
+      const measurements = new Map<number, number>();
       entries.forEach((entry) => {
         const { borderBoxSize, target } = entry;
 
@@ -142,7 +143,30 @@ export function useDynamicRowHeight({
           return;
         }
 
-        setRowHeight(index, height);
+        measurements.set(index, height);
+      });
+
+      if (measurements.size === 0) {
+        return;
+      }
+
+      // Read the DOM above, then copy the cache at most once per delivery,
+      // and only if a height changed.
+      setState((prevState) => {
+        let nextMap = prevState.map;
+
+        measurements.forEach((height, index) => {
+          if (nextMap.get(index) !== height) {
+            if (nextMap === prevState.map) {
+              nextMap = new Map(prevState.map);
+            }
+            nextMap.set(index, height);
+          }
+        });
+
+        return nextMap === prevState.map
+          ? prevState
+          : { ...prevState, map: nextMap };
       });
     }
   );
