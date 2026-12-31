@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.5.8
 
 - `useDynamicRowHeight` applies row measurements that are reported together in a single update, rather than copying its cache of row heights once per row. - [#944](https://github.com/bvaughn/react-window/pull/944)
 
