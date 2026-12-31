@@ -20,6 +20,19 @@ describe("parseNumericStyleValue", () => {
     expect(parseNumericStyleValue("100%")).toBe(undefined);
   });
 
+  test("should parse pixel styles regardless of case or surrounding whitespace", () => {
+    expect(parseNumericStyleValue("20PX")).toBe(20);
+    expect(parseNumericStyleValue(" 20px ")).toBe(20);
+    expect(parseNumericStyleValue("+20px")).toBe(20);
+    expect(parseNumericStyleValue("2e1px")).toBe(20);
+  });
+
+  test("should ignore invalid pixel styles instead of returning NaN", () => {
+    expect(parseNumericStyleValue("abcpx")).toBe(undefined);
+    expect(parseNumericStyleValue("px")).toBe(undefined);
+    expect(parseNumericStyleValue("20pxx")).toBe(undefined);
+  });
+
   test("should ignore string relative styles", () => {
     expect(parseNumericStyleValue("1rem")).toBe(undefined);
     expect(parseNumericStyleValue("1em")).toBe(undefined);
