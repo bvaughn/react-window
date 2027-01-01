@@ -187,6 +187,27 @@ describe("useResizeObserver", () => {
     });
   });
 
+  test("should measure the element if the pixel height is malformed", () => {
+    const element = document.createElement("div");
+
+    const { result, unmount } = renderHook(() =>
+      useResizeObserver({
+        element,
+        mode: "only-height",
+        style: {
+          height: "undefinedpx"
+        }
+      })
+    );
+
+    expect(result.current).toEqual({
+      height: 100,
+      width: 50
+    });
+
+    unmount();
+  });
+
   test("should use the ResizeObserver from the element's own window", () => {
     const { element, observe, unobserve } = createElementInOtherWindow();
 

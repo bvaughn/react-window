@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `NaN` and malformed pixel styles (e.g. ``style={{ height: `${undefined}px` }}``) are ignored, so the container is measured instead of its size being treated as `NaN`.
+
 ## 2.5.8
 
 - `useDynamicRowHeight` applies row measurements that are reported together in a single update, rather than copying its cache of row heights once per row. - [#944](https://github.com/bvaughn/react-window/pull/944)
