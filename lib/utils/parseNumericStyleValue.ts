@@ -6,11 +6,13 @@ export function parseNumericStyleValue(
   if (value !== undefined) {
     switch (typeof value) {
       case "number": {
-        return value;
+        return Number.isNaN(value) ? undefined : value;
       }
       case "string": {
         if (value.endsWith("px")) {
-          return parseFloat(value);
+          const parsed = parseFloat(value);
+          // Ignore malformed values (e.g. "undefinedpx") so that the element is measured instead
+          return Number.isNaN(parsed) ? undefined : parsed;
         }
         break;
       }
