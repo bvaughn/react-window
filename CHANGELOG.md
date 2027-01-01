@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 2.5.9
 
-- `NaN` and malformed pixel styles (e.g. ``style={{ height: `${undefined}px` }}``) are ignored, so the container is measured instead of its size being treated as `NaN`.
+- `NaN` and malformed pixel styles (e.g. ``style={{ height: `${undefined}px` }}``) are ignored, so the container is measured instead of its size being treated as `NaN`. - [#946](https://github.com/bvaughn/react-window/pull/946)
 
 ## 2.5.8
 
