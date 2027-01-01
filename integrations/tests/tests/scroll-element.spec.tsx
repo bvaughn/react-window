@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { gotoAndRender } from "./gotoAndRender";
 import { settle } from "./settle";
 
 const HOST = "http://localhost:3012";
@@ -87,7 +88,7 @@ test.describe("List with window scrollElement", () => {
   test("renders the rows visible within the window as the page scrolls", async ({
     page
   }) => {
-    await page.goto(`${HOST}/list-scroll-element`);
+    await gotoAndRender(page, `${HOST}/list-scroll-element`);
     await settle(page);
 
     // The list starts 300px down the page; only the rows within the viewport are rendered
@@ -108,7 +109,7 @@ test.describe("List with window scrollElement", () => {
   test("renders correctly while scrolling with the mouse wheel", async ({
     page
   }) => {
-    await page.goto(`${HOST}/list-scroll-element`);
+    await gotoAndRender(page, `${HOST}/list-scroll-element`);
     await page.mouse.move(500, 300);
     for (let i = 0; i < 10; i++) {
       await page.mouse.wheel(0, 400);
@@ -121,7 +122,10 @@ test.describe("List with window scrollElement", () => {
     test(`scrollToRow scrolls the window (align ${align})`, async ({
       page
     }) => {
-      await page.goto(`${HOST}/list-scroll-element?align=${align}&index=250`);
+      await gotoAndRender(
+        page,
+        `${HOST}/list-scroll-element?align=${align}&index=250`
+      );
       await page.getByText("Jump", { exact: true }).click();
       await waitForScrollEnd(page, 250);
 
@@ -140,7 +144,8 @@ test.describe("List with window scrollElement", () => {
     test(`scrollToRow corrects dynamic row heights (align ${align})`, async ({
       page
     }) => {
-      await page.goto(
+      await gotoAndRender(
+        page,
         `${HOST}/list-scroll-element?dynamic&align=${align}&index=250`
       );
       await page.getByText("Jump", { exact: true }).click();
@@ -166,7 +171,7 @@ test.describe("List with window scrollElement", () => {
   }
 
   test("scrolls through dynamic row heights without gaps", async ({ page }) => {
-    await page.goto(`${HOST}/list-scroll-element?dynamic`);
+    await gotoAndRender(page, `${HOST}/list-scroll-element?dynamic`);
     await page.mouse.move(500, 300);
     for (let i = 0; i < 15; i++) {
       await page.mouse.wheel(0, 700);
@@ -200,7 +205,7 @@ test.describe("List with HTMLElement scrollElement", () => {
   test("renders the rows visible within the scroll element", async ({
     page
   }) => {
-    await page.goto(`${HOST}/list-scroll-element?element`);
+    await gotoAndRender(page, `${HOST}/list-scroll-element?element`);
     await settle(page);
     const scroller = '[data-testid="scroller"]';
 
@@ -222,7 +227,10 @@ test.describe("List with HTMLElement scrollElement", () => {
   });
 
   test("scrollToRow scrolls the scroll element", async ({ page }) => {
-    await page.goto(`${HOST}/list-scroll-element?element&align=start`);
+    await gotoAndRender(
+      page,
+      `${HOST}/list-scroll-element?element&align=start`
+    );
     await settle(page);
     await page.getByText("Jump", { exact: true }).click();
     await waitForScrollEnd(page, 250, '[data-testid="scroller"]');
@@ -291,7 +299,7 @@ test.describe("Grid with window scrollElement", () => {
   test("rows scroll with the page and columns scroll within the grid", async ({
     page
   }) => {
-    await page.goto(`${HOST}/grid-scroll-element`);
+    await gotoAndRender(page, `${HOST}/grid-scroll-element`);
     await settle(page);
 
     let state = await getGridState(page);
@@ -323,7 +331,8 @@ test.describe("Grid with window scrollElement", () => {
   test("scrollToCell scrolls the grid horizontally and the page vertically", async ({
     page
   }) => {
-    await page.goto(
+    await gotoAndRender(
+      page,
       `${HOST}/grid-scroll-element?align=start&index=250&column=30`
     );
     await settle(page);
@@ -347,7 +356,7 @@ test.describe("Grid with window scrollElement", () => {
   });
 
   test("rows and columns both scroll with the page", async ({ page }) => {
-    await page.goto(`${HOST}/grid-scroll-element?full`);
+    await gotoAndRender(page, `${HOST}/grid-scroll-element?full`);
     await settle(page);
 
     let state = await getGridState(page);
@@ -381,7 +390,7 @@ test.describe("Grid with window scrollElement", () => {
   });
 
   test("RTL rows and columns both scroll with the page", async ({ page }) => {
-    await page.goto(`${HOST}/grid-scroll-element?full&dir=rtl`);
+    await gotoAndRender(page, `${HOST}/grid-scroll-element?full&dir=rtl`);
     await settle(page);
     expect((await getGridState(page)).uncovered).toBe(0);
 
@@ -414,7 +423,7 @@ test.describe("Grid with window scrollElement", () => {
   test("RTL set with CSS on an ancestor (no dir attribute) scrolls with the page", async ({
     page
   }) => {
-    await page.goto(`${HOST}/grid-scroll-element?full&css-rtl`);
+    await gotoAndRender(page, `${HOST}/grid-scroll-element?full&css-rtl`);
     await settle(page);
     expect(
       await page.evaluate(() => document.documentElement.hasAttribute("dir"))
@@ -449,7 +458,7 @@ test.describe("Grid with window scrollElement", () => {
   test("CSS direction: ltr overrides an RTL dir attribute on an ancestor", async ({
     page
   }) => {
-    await page.goto(`${HOST}/grid-scroll-element?dir=rtl&css-ltr`);
+    await gotoAndRender(page, `${HOST}/grid-scroll-element?dir=rtl&css-ltr`);
     await settle(page);
 
     const { gridLeft, cellLeft, scrollLeft } = await page.evaluate(() => {
@@ -489,7 +498,7 @@ test.describe("content before the list changes size without re-rendering it", ()
 
   test("content grows within an element scroll element", async ({ page }) => {
     const scroller = '[data-testid="scroller"]';
-    await page.goto(`${HOST}/list-scroll-element?element&no-anchor`);
+    await gotoAndRender(page, `${HOST}/list-scroll-element?element&no-anchor`);
     await page.evaluate((scroller) => {
       document.querySelector(scroller)!.scrollTop = 3000;
     }, scroller);
@@ -505,7 +514,10 @@ test.describe("content before the list changes size without re-rendering it", ()
   test("content shrinks above a window list when the document doesn't resize", async ({
     page
   }) => {
-    await page.goto(`${HOST}/list-scroll-element?html-full&no-anchor`);
+    await gotoAndRender(
+      page,
+      `${HOST}/list-scroll-element?html-full&no-anchor`
+    );
     await page.evaluate(() => window.scrollTo(0, 100));
     await settle(page);
     expect((await getListCoverage(page)).covered).toBe(true);
@@ -517,7 +529,10 @@ test.describe("content before the list changes size without re-rendering it", ()
   });
 
   test("content is inserted before a window list", async ({ page }) => {
-    await page.goto(`${HOST}/list-scroll-element?html-full&no-anchor`);
+    await gotoAndRender(
+      page,
+      `${HOST}/list-scroll-element?html-full&no-anchor`
+    );
     await page.evaluate(() => window.scrollTo(0, 3000));
     await settle(page);
     expect((await getListCoverage(page)).covered).toBe(true);
@@ -529,7 +544,7 @@ test.describe("content before the list changes size without re-rendering it", ()
   });
 
   test("content grows above a window list", async ({ page }) => {
-    await page.goto(`${HOST}/list-scroll-element?no-anchor`);
+    await gotoAndRender(page, `${HOST}/list-scroll-element?no-anchor`);
     await page.evaluate(() => window.scrollTo(0, 3000));
     await settle(page);
 

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { gotoAndRender } from "./gotoAndRender";
 import { settle } from "./settle";
 
 const HOST = "http://localhost:3012";
@@ -70,7 +71,7 @@ for (const isWindow of [false, true]) {
       test("renders the visible rows as the table scrolls", async ({
         page
       }) => {
-        await page.goto(`${HOST}/headless-table?${query}`);
+        await gotoAndRender(page, `${HOST}/headless-table?${query}`);
         await settle(page);
 
         for (const offset of [0, 150, 900, 7777, 20_000, 0]) {
@@ -99,7 +100,7 @@ for (const isWindow of [false, true]) {
       });
 
       test("scrollToIndex centers a row", async ({ page }) => {
-        await page.goto(`${HOST}/headless-table?${query}`);
+        await gotoAndRender(page, `${HOST}/headless-table?${query}`);
         await settle(page);
         await page.getByText("Jump", { exact: true }).click();
         await settle(page);
@@ -129,7 +130,7 @@ test.describe("headless table scroll-padding", () => {
       test(`aligns rows below the sticky header (${isWindow ? "window" : "element"}, ${isDynamic ? "dynamic" : "fixed"})`, async ({
         page
       }) => {
-        await page.goto(`${HOST}/headless-table?${query}`);
+        await gotoAndRender(page, `${HOST}/headless-table?${query}`);
         await settle(page);
         await page.getByText("Jump", { exact: true }).click();
         await settle(page);

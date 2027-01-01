@@ -1,17 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
+import { gotoAndRender } from "./gotoAndRender";
 import { settle as settleUntilStable } from "./settle";
 
 const HOST = "http://localhost:3012";
 
 async function settle(page: Page) {
   await settleUntilStable(page, { maxFrames: 75, minFrames: 20 });
-}
-
-// page.goto() resolves on the "load" event, which may be before React has rendered the page;
-// tests that query the DOM directly (rather than using auto-waiting locators) need to wait for it
-async function gotoList(page: Page, url: string) {
-  await page.goto(url);
-  await page.locator('[role="list"]').waitFor();
 }
 
 async function bounds(page: Page, index: number) {
@@ -31,7 +25,7 @@ async function bounds(page: Page, index: number) {
 
 for (const scale of [0.5, 1, 2]) {
   test(`settles promptly under ancestor scale ${scale}`, async ({ page }) => {
-    await gotoList(page, `${HOST}/list-dynamic?estimate=25&align=start`);
+    await gotoAndRender(page, `${HOST}/list-dynamic?estimate=25&align=start`);
     // Exercise fractional border-box sizes as well as transformed geometry.
     await page.addStyleTag({
       content:
@@ -79,7 +73,7 @@ for (const estimate of [10, 120]) {
     test(`corrects ${align} alignment with estimate ${estimate}`, async ({
       page
     }) => {
-      await gotoList(
+      await gotoAndRender(
         page,
         `${HOST}/list-dynamic?estimate=${estimate}&align=${align}`
       );
@@ -102,7 +96,10 @@ for (const estimate of [10, 120]) {
 }
 
 test("reaches the last row", async ({ page }) => {
-  await gotoList(page, `${HOST}/list-dynamic?estimate=10&index=499&align=end`);
+  await gotoAndRender(
+    page,
+    `${HOST}/list-dynamic?estimate=10&index=499&align=end`
+  );
   await page.getByText("Jump", { exact: true }).click();
   await settle(page);
   const rect = await bounds(page, 499);
@@ -113,7 +110,7 @@ test("reaches the last row", async ({ page }) => {
 test("smooth scrolling animates to the corrected position", async ({
   page
 }) => {
-  await gotoList(
+  await gotoAndRender(
     page,
     `${HOST}/list-dynamic?estimate=10&align=start&behavior=smooth`
   );
@@ -129,7 +126,7 @@ test("scrolls to the last row without measuring additional children", async ({
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await gotoList(
+  await gotoAndRender(
     page,
     `${HOST}/list-dynamic?estimate=25&index=499&align=end&overlay`
   );
@@ -147,7 +144,7 @@ test("scrolls to the last row without measuring additional children", async ({
 test("auto alignment settles for rows taller than the viewport", async ({
   page
 }) => {
-  await gotoList(page, `${HOST}/list-dynamic?estimate=10&tall`);
+  await gotoAndRender(page, `${HOST}/list-dynamic?estimate=10&tall`);
   await page.getByText("Jump", { exact: true }).click();
   await settle(page);
   const rect = await bounds(page, 250);
@@ -160,7 +157,7 @@ test("auto alignment settles for rows taller than the viewport", async ({
 
 for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
   test(`cancels correction on ${event}`, async ({ page }) => {
-    await gotoList(page, `${HOST}/list-dynamic?estimate=10`);
+    await gotoAndRender(page, `${HOST}/list-dynamic?estimate=10`);
     await page.evaluate((event) => {
       document.querySelector<HTMLButtonElement>("button")!.click();
       const list = document.querySelector<HTMLElement>('[role="list"]')!;
@@ -179,7 +176,7 @@ for (const event of ["wheel", "touchstart", "pointerdown", "keydown"]) {
 }
 
 test("a newer request replaces the pending target", async ({ page }) => {
-  await gotoList(page, `${HOST}/list-dynamic?estimate=10`);
+  await gotoAndRender(page, `${HOST}/list-dynamic?estimate=10`);
   await page.evaluate(() => {
     const buttons = document.querySelectorAll<HTMLButtonElement>("button");
     buttons[0].click();
@@ -192,7 +189,7 @@ test("a newer request replaces the pending target", async ({ page }) => {
 test("removing the target cancels correction", async ({ page }) => {
   const errors: Error[] = [];
   page.on("pageerror", (error) => errors.push(error));
-  await gotoList(page, `${HOST}/list-dynamic?estimate=10`);
+  await gotoAndRender(page, `${HOST}/list-dynamic?estimate=10`);
   await page.evaluate(() => {
     const buttons = document.querySelectorAll<HTMLButtonElement>("button");
     buttons[0].click();
